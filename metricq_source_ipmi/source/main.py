@@ -520,7 +520,7 @@ class IpmiSource(metricq.IntervalSource):
 @click.version_option(client_version)
 @click_log.simple_verbosity_option(logger)
 def run(server, token):
-    src = IpmiSource(token=token, management_url=server, client_version=client_version)
+    src = IpmiSource(token=token, url=server, client_version=client_version)
     src.run()
 
 

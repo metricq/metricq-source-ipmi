@@ -1,28 +1,33 @@
-FROM ghcr.io/metricq/metricq-python:v4.2 AS builder
-LABEL maintainer="mario.bielert@tu-dresden.de"
+FROM python:3.13-slim-trixie AS builder
 
-USER root
 RUN apt-get update \
-    && DEBIAN_FRONTEND=noninteractive apt-get install -y \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     git \
-    && rm -rf /var/lib/apt/lists/* 
+    && rm -rf /var/lib/apt/lists/*
 
-USER metricq
-COPY --chown=metricq:metricq . /home/metricq/source-ipmi
+RUN python -m venv /opt/venv
+ENV PATH=/opt/venv/bin:$PATH
 
-WORKDIR /home/metricq/source-ipmi
-RUN pip install --user .
+COPY . /src
+WORKDIR /src
 
-FROM ghcr.io/metricq/metricq-python:v4.2
+RUN pip install --no-cache-dir .
 
-USER root
+
+FROM python:3.13-slim-trixie
+
+# ipmi-sensors is called as a subprocess by the source
 RUN apt-get update \
-    && DEBIAN_FRONTEND=noninteractive apt-get install -y \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     freeipmi-tools \
-    && rm -rf /var/lib/apt/lists/* 
+    && rm -rf /var/lib/apt/lists/*
 
+RUN useradd -m metricq
+
+COPY --from=builder /opt/venv /opt/venv
+ENV PATH=/opt/venv/bin:$PATH
 
 USER metricq
-COPY --from=BUILDER --chown=metricq:metricq /home/metricq/.local /home/metricq/.local
+WORKDIR /home/metricq
 
-ENTRYPOINT [ "/home/metricq/.local/bin/metricq-source-ipmi" ]
+ENTRYPOINT [ "metricq-source-ipmi" ]
