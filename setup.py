@@ -4,7 +4,7 @@ setup(
     name="metricq_source_ipmi",
     version="0.1",
     author="TU Dresden",
-    python_requires=">=3.10",
+    python_requires=">=3.11",
     packages=["metricq_source_ipmi.source", "metricq_source_ipmi.plugin_hyc_tenant", "metricq_source_ipmi.plugin_power_supply"],
     scripts=[],
     entry_points="""
@@ -15,7 +15,7 @@ setup(
         "aiomonitor",
         "click",
         "click_log",
-        "metricq ~= 4.0",
+        "metricq ~= 6.0",
         "python-hostlist",
     ],
     use_scm_version=True,
